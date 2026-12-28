@@ -189,6 +189,11 @@ CODE_SAMPLE
                 continue;
             }
 
+            // the passed variable might not exist yet, then it is null
+            if ($param->byRef) {
+                continue;
+            }
+
             if (! $this->isParamAccessedArrayDimFetch($param, $node)) {
                 continue;
             }
@@ -277,6 +282,11 @@ CODE_SAMPLE
             if ($this->shouldStop($node, $paramName)) {
                 // force set to false to avoid too early replaced
                 $isParamAccessedArrayDimFetch = false;
+                return NodeVisitor::STOP_TRAVERSAL;
+            }
+
+            // later dim fetches are on the new value, not on the passed one
+            if (! $isParamAccessedArrayDimFetch && $this->isReassignedWithoutParam($node, $paramName)) {
                 return NodeVisitor::STOP_TRAVERSAL;
             }
 
@@ -427,6 +437,22 @@ CODE_SAMPLE
                 fn (Arg $arg): bool => $arg->value instanceof Variable && $this->isName($arg->value, $paramName)
             )
         );
+    }
+
+    private function isReassignedWithoutParam(Node $node, string $paramName): bool
+    {
+        if (! $node instanceof Assign) {
+            return false;
+        }
+
+        if (! $node->var instanceof Variable || ! $this->isName($node->var, $paramName)) {
+            return false;
+        }
+
+        return ! $this->betterNodeFinder->findFirst(
+            $node->expr,
+            fn (Node $subNode): bool => $subNode instanceof Variable && $this->isName($subNode, $paramName)
+        ) instanceof Node;
     }
 
     private function isEmptyOrEchoedOrCasted(Node $node, string $paramName): bool
