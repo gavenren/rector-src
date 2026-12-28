@@ -240,6 +240,11 @@ final readonly class ForeachToArrayAnyAllFactory
         bool $initialBool,
         bool $rejectElseBranches
     ): bool {
+        // the condition can change the item
+        if ($foreach->byRef) {
+            return false;
+        }
+
         if (count($foreach->stmts) !== 1) {
             return false;
         }
@@ -291,6 +296,11 @@ final readonly class ForeachToArrayAnyAllFactory
         bool $initialBool,
         bool $rejectElseBranches
     ): bool {
+        // the condition can change the item
+        if ($foreach->byRef) {
+            return false;
+        }
+
         if (count($foreach->stmts) !== 1) {
             return false;
         }

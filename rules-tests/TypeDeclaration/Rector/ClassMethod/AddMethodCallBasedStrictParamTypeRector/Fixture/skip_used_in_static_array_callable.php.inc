@@ -8,6 +8,7 @@ final class SkipUsedInStaticArrayCallable
     {
         self::clean($name);
 
+        $patterns = ['#a#', '#b#'];
         array_walk_recursive($items, [self::class, 'clean']);
     }
 

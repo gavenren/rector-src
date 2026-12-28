@@ -141,7 +141,10 @@ CODE_SAMPLE
 
             $methodNameExpr = $array->items[1]?->value;
 
-            return $methodNameExpr instanceof String_ && $this->isName($classMethod, $methodNameExpr->value);
+            return $methodNameExpr instanceof String_ && strcasecmp(
+                $methodNameExpr->value,
+                $classMethod->name->toString()
+            ) === 0;
         });
     }
 }
